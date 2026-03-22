@@ -1,0 +1,399 @@
+#                      calc40.ums
+
+#      Assignment: HW8 - asmcoding
+#      Authors:    Hoang Mai, Paul Wang
+#      Date:       04/23/25
+
+#      Performs the RPN operations in UMASM syntax
+
+        .zero r0
+        .temps r6,r7
+
+#=============================================================================#
+        .section init
+#=============================================================================#
+
+        r3 := jumptable         # r3 Initially points to the first address of
+                                # first element in the jumptable array
+
+#=============================================================================#
+jumptable_init:
+        # initializes every element in the jumptable array to input_error with 
+        # r3, and then manually sets each command of RPN with the address
+        # of jumptable + the command's offset 
+
+
+        m[r0][r3] := input_error
+        r3 := r3 + 1
+        r4 := jumptable + 256   # r4 stores the address of the last element
+                                # of jumptable
+
+        if (r3 != r4) goto jumptable_init using r5
+
+        #-- Initialize Digit Jump Table --#
+        m[r0][jumptable + '0'] := numeral_command
+        m[r0][jumptable + '1'] := numeral_command
+        m[r0][jumptable + '2'] := numeral_command
+        m[r0][jumptable + '3'] := numeral_command
+        m[r0][jumptable + '4'] := numeral_command
+        m[r0][jumptable + '5'] := numeral_command
+        m[r0][jumptable + '6'] := numeral_command
+        m[r0][jumptable + '7'] := numeral_command
+        m[r0][jumptable + '8'] := numeral_command
+        m[r0][jumptable + '9'] := numeral_command
+
+        #-- Initialize Other Commands for RPN --#
+        m[r0][jumptable + ' '] := waiting
+        m[r0][jumptable + '\n'] := new_line_command
+        m[r0][jumptable + '+'] := add_command
+        m[r0][jumptable + '-'] := subtract_command
+        m[r0][jumptable + '*'] := multiply_command
+        m[r0][jumptable + '/'] := divide_command
+        m[r0][jumptable + '|'] := or_command
+        m[r0][jumptable + '&'] := and_command
+        m[r0][jumptable + 'c'] := change_sign_command
+        m[r0][jumptable + '~'] := complement_command
+        m[r0][jumptable + 's'] := swap_command
+        m[r0][jumptable + 'd'] := duplicate_command
+        m[r0][jumptable + 'p'] := pop_command
+        m[r0][jumptable + 'z'] := zero_command
+
+        #-- Go to Main Once Done --#
+        goto main
+#=============================================================================#
+
+#=============================================================================#
+        .section rodata
+#=============================================================================#
+
+jumptable: 
+#-- An Array of Function Pointers to our RPN. We initialize every function  --#
+#-- to input_error(), and then fill each pointer to the address of a label  --#
+
+        .space 256               # Space for 256 word-sized entries
+
+#=============================================================================#
+        .section text
+#=============================================================================#
+
+main:
+#=============================================================================#
+waiting: # Take an input from the user (r1) and perform the associated command
+        r1 := input()           # r1 = Read in Input
+       
+        #-- EOF Case --#
+        if (r1 == -1) goto done using r4
+
+        r5 := jumptable + r1    # r5 obtains the address the function
+        r5 := m[r0][r5]         # Fetch the Current Instruction
+        goto r5
+#=============================================================================#
+
+#=============================================================================#
+entering: # Entering states correlates to when r1 intially reads in a 
+          # numeral command. r1 then takes in another input, and branches
+          # to multi-digit label if it reads in an additional digit
+
+        r1 := input()
+        r5 := jumptable + r1    # Determines what the next instruction is
+        r5 := m[r0][r5]
+        
+        if (r5 == numeral_command) goto multi_digit using r4
+        goto r5
+#=============================================================================#
+
+#=============================================================================#
+multi_digit: # r3 takes the top stack value, multiplied by 10, and gets added
+             # to the inputted value in r1, then go back to entering state
+
+        pop r3 off stack r2
+        r1 := r1 - 48
+        r3 := r3 * 10
+        r3 := r3 + r1
+        push r3 on stack r2
+        goto entering
+#=============================================================================#
+
+#=============================================================================#
+numeral_command: # r3 gets the decimal value inputted from r1, pushes onto stack
+                 # then goes into entering state
+
+        r3 := r1 - 48
+        push r3 on stack r2
+        goto entering
+#=============================================================================#
+
+#=============================================================================#
+new_line_command: 
+        # r5 stores the address at the current position of the stack. We then
+        # segment load the value each time, incrementing r5, and printing each
+        # value stored in the stack until r5 reaches an empty stack
+
+        r5 := r2        # r5 = # of Times r2 Gets incremented to reach endstack
+
+new_line_recursive:
+        # Load Value in the stack with r5 being the stack pointer and r3 store
+
+        if (r5 == endstack) goto done_print using r4     # Done Printing
+        r3 := m[r0][r5]
+
+printing:
+        # output the value pushed into r3, r2 is the stack pointer, r1 has
+        # the return address after calling print
+
+        output ">>> "
+        push r3 on stack r2
+        goto print linking r1
+        pop stack r2
+       
+        output '\n'
+        r5 := r5 + 1
+        goto new_line_recursive
+
+done_print:
+        # Label ends the sequence of printing by going to the waiting label
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+add_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, we push the sum
+        # onto the stack and go to waiting. r1 is the return address
+        goto check2 linking r1
+
+        r3 := r3 + r4
+        push r3 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+subtract_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, we push the 
+        # difference onto the stack and go to waiting. r1 is the return address
+
+        goto check2 linking r1
+
+        r4 := r4 - r3
+        push r4 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+multiply_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, we push the 
+        # product onto the stack and go to waiting. r1 is the return address
+        goto check2 linking r1
+
+        r4 := r4 * r3
+        push r4 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+divide_command:
+        # r1 contains the boolean of whether to make the quotient negative
+        # r4 is the dividend, r3 is the divisor. The function checks for 
+        # negative values and complements them, and stores the resultant on the
+        # stack 
+
+        goto check2 linking r1
+        r1 := 0
+
+check_negative:
+        # 2's complements r3 or r4 depending if they're negative, and 
+        # branches to divide_error if the divisor is 0
+        
+        if (r3 == r0) goto divide_error using r5
+        if (r3 <s r0) goto negative_r3 using r5 
+        if (r4 <s r0) goto negative_r4 using r5 
+
+divide:
+        # Performs the division operation, r4 stores the quotient and gets
+        # pushed onto the Stack
+
+        r4 := r4 / r3
+        if (r1 != r0) goto complement_divide using r5
+        push r4 on stack r2
+        goto waiting
+
+complement_divide:
+        # R4 stores resultant, function gets called if r3 or r4 were originally
+        # negative, but not both
+        r4 := ~r4
+        r4 := r4 + 1
+        push r4 on stack r2
+        goto waiting
+
+negative_r3:
+        # Makes the value in r3 positive when originally negative
+
+        r3 := ~r3
+        r3 := r3 + 1
+        r1 := ~r1
+        goto check_negative
+
+negative_r4:
+        # Makes the value in r4 positive when originally negative
+        r4 := ~r4
+        r4 := r4 + 1
+        r1 := ~r1
+        goto check_negative
+
+divide_error:
+        # Pushes back the values onto the stack, and prints the error message
+        output "Division by zero\n"
+        push r4 on stack r2
+        push r3 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+or_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, we push the 
+        # or result onto the stack and go to waiting. r1 is the return address
+        
+        goto check2 linking r1
+        r4 := r4 | r3
+        push r4 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+and_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, we push the 
+        # and result onto the stack and go to waiting. r1 is the return address
+        
+        goto check2 linking r1
+        r4 := r4 & r3
+        push r4 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+change_sign_command:
+        # calls check1 for valid parameter, r3 stores the value of top of stack,
+        # gets 2's complemented, gets repushed onto stack
+        
+        goto check1 linking r1
+        r3 := ~r3
+        r3 := r3 + 1
+        push r3 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+complement_command:
+        # calls check1 for valid stack size. r3 stores the value of top of stack
+        # bitwise inverse. Pushed back onto stack
+        goto check1 linking r1
+        r3 := ~r3
+        push r3 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+swap_command:
+        # calls check2 for valid parameters, r3 is y, r4 is x, and swap the 
+        # registers from the position they were at in the stack.
+        # Branch to waiting after
+        
+        goto check2 linking r1
+        push r3 on stack r2
+        push r4 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+duplicate_command:
+        # checks for stack size of one with check1. r3 is top of stack value.
+        # pushes the same value twice onto stack to duplicate
+        goto check1 linking r1
+        push r3 on stack r2
+        push r3 on stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+pop_command:
+        # Increases the stack pointer r2 by 1
+        
+        pop stack r2
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+zero_command:
+        # resets the stack pointer to the base. "removes all elements in stack"
+        r2 := endstack 
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+input_error:
+        # r1 stores the current input, and we print an appropriate error 
+        # message
+        output "Unknown character '"
+        output r1
+        output "'"
+        output '\n'
+        goto waiting     
+#=============================================================================#
+
+#=============================================================================#
+done:   
+        # Ends the Program
+        halt
+
+#======================== Checking Valid Stack Size ==========================#
+
+# for all these remain labels:
+# r3: the first argument popped from the stack
+# r4: the second argument popped from the stack
+# r5: the additional temp register
+
+# Check for single argument operation cases
+#=============================================================================#
+
+#=============================================================================#
+check1:
+        # parameters: none 
+        # checks if there is one element in the stack and pops it off
+        if (r2 == endstack) goto underflow_1 using r5
+        pop r3 off stack r2
+        goto r1
+
+#=============================================================================#
+
+#=============================================================================#
+check2:
+        # Check for two argument operation
+
+        # depending on stack size, goes to different label
+        if (r2 == endstack) goto underflow_2 using r5
+        pop r3 off stack r2
+        if (r2 == endstack) goto fail_check using r5
+        pop r4 off stack r2
+        goto r1
+
+#=============================================================================#
+
+#=============================================================================#
+fail_check:
+        # fail case for when stack size is 1 when needing 2
+        # resets the stack
+        push r3 on stack r2
+        goto underflow_2
+#=============================================================================#
+
+#=============================================================================#
+underflow_1:
+        # ouputs error message
+        output "Stack underflow---expected at least 1 element\n"
+        goto waiting
+#=============================================================================#
+
+#=============================================================================#
+underflow_2:
+        # ouputs error message
+        output "Stack underflow---expected at least 2 elements\n"
+        goto waiting

@@ -1,0 +1,18 @@
+A README file which
+• Identifies you and your programming partner by name
+• Acknowledges help you may have received from or collaborative work you may have undertaken
+• Identifies what has been correctly implemented and what has not
+• Documents the architecture of your solutions.
+• Gives measured performance for Part E and explains your results. Be sure to record in a
+table the following:
+– The sizes of the images used for each of your tests
+– The total CPU time and the time per input pixel for each rotation on each image you report.
+Making the simplifying assumption that our computers execute approximately 1,000,000,000
+instructions per second, estimate for each rotation the number of instructions executed per
+input pixel rotated.
+– The name and model of the computer you ran your tests on as well as the CPU type and
+clock rate. (more /proc/cpuinfo)
+Below your table, discuss patterns you see in the results: for example, do certain rotations run
+faster when using blocked arrays vs. plain? If you try different sized images (not required but
+useful), is the number of instructions per pixel similar regardless of image size? If not, why not?
+• Says approximately how many hours you have spent completing the assignment

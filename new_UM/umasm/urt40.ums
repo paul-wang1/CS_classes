@@ -1,0 +1,25 @@
+#                      urt40.h
+
+#      Assignment: HW8 - asmcoding
+#      Authors:    Hoang Mai, Paul Wang
+#      Date:       04/23/25
+
+#      Allocates Space for the Call Stack and Initializes 
+#      both stack pointer and register 0
+        .zero r0
+        .temps r6,r7
+
+.section init
+#=============================================================================#
+
+#=============================================================================#
+_ustart:
+        # Gives r0 the ground truth value of zero
+        # no return value
+        r0 := 0 
+        r2 := endstack
+.section text     
+.section stk   
+        # allocates memory space for the stack
+        .space 1000000 
+endstack:

@@ -1,0 +1,2 @@
+#!/bin/sh
+umasm urt40.ums calc40.ums printd.ums callmain.ums > calc40.um

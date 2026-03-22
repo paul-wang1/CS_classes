@@ -1,0 +1,146 @@
+
+        .zero r0
+        .temps r6,r7
+
+#=============================================================================#
+        .section init
+#=============================================================================#
+
+        # set every non-command in the jump table to input_error
+        r3 := jumptable
+
+jumptable_init:
+
+        m[r0][r3] := input_error
+        r3 := r3 + 1
+        r4 := jumptable + 256
+        if (r3 != r4) goto jumptable_init using r5
+
+        # output "making jump table\n"
+        #-- Initialize Digit Jump Table --#
+        m[r0][jumptable + '0'] := numeral_command
+        m[r0][jumptable + '1'] := numeral_command
+        m[r0][jumptable + '2'] := numeral_command
+        m[r0][jumptable + '3'] := numeral_command
+        m[r0][jumptable + '4'] := numeral_command
+        m[r0][jumptable + '5'] := numeral_command
+        m[r0][jumptable + '6'] := numeral_command
+        m[r0][jumptable + '7'] := numeral_command
+        m[r0][jumptable + '8'] := numeral_command
+        m[r0][jumptable + '9'] := numeral_command
+
+        #-- Initialize Other Commands for RPN --#
+        m[r0][jumptable + ' '] := space_command
+        m[r0][jumptable + '\n'] := new_line_command
+        m[r0][jumptable + '+'] := add_command
+        m[r0][jumptable + '-'] := subtract_command
+        m[r0][jumptable + '*'] := multiply_command
+        m[r0][jumptable + '/'] := divide_command
+        m[r0][jumptable + '|'] := or_command
+        m[r0][jumptable + '&'] := and_command
+        m[r0][jumptable + 'c'] := change_sign_command
+        m[r0][jumptable + '~'] := complement_command
+        m[r0][jumptable + 's'] := swap_command
+        m[r0][jumptable + 'd'] := duplicate_command
+        m[r0][jumptable + 'p'] := pop_command
+        m[r0][jumptable + 'z'] := zero_command
+
+        #-- Go to Main Once Done --#
+        goto main
+
+#=============================================================================#
+        .section rodata
+#=============================================================================#
+
+jumptable:
+        .space 256               # Space for 256 word-sized entries 
+
+#=============================================================================#
+        .section text
+#=============================================================================#
+
+main:
+waiting:
+        # output "reading input\n"
+        r1 := input()           # Read in Input
+        
+        #-- EOF Case --#
+        if (r1 == -1) goto printing using r4
+        r5 := jumptable + r1
+        r5 := m[r0][r5]         # Fetch the Current Instruction
+        goto r5
+entering:
+        r1 := input()
+        r5 := jumptable + r1    # Determines if next instruction is 
+        r5 := m[r0][r5]
+        if (r5 == numeral_command) goto multi_digit using r4
+        goto r5
+multi_digit:
+        pop r3 off stack r2
+        r1 := r1 - 48
+        r3 := r3 * 10
+        r3 := r3 + r1
+        push r3 on stack r2
+        
+        goto entering
+numeral_command:
+        r3 := r1 - 48
+        # output r3
+        push r3 on stack r2
+        goto entering
+        # halt
+space_command:
+        output "space\n"
+        goto waiting
+new_line_command:
+        output "new_line_command\n"
+        r5 := r2        # Address of Top of Stack is r5
+new_line_recursive:
+        # output "calling recursive\n"
+        if (r2 == endstack) goto done_print using r4     # Done Printing
+        goto printing linking r4
+        pop r3 off stack r2
+        goto new_line_recursive
+done_print:
+        r2 := r5
+        goto print linking r1
+        output '\n'
+        goto waiting
+add_command:
+        halt
+subtract_command:
+        halt
+multiply_command:
+        halt
+divide_command:
+        halt
+or_command:
+        halt
+and_command:
+        halt
+change_sign_command:
+        halt
+complement_command:
+        halt
+swap_command:
+        halt
+duplicate_command:
+        halt
+pop_command:
+        halt
+zero_command:
+        halt
+input_error:
+        output "Unknown character '"
+        output r1
+        output "'"
+        output '\n'
+        goto waiting        
+printing:
+        output ">>> "
+        # pop r3 off stack r2
+        goto print linking r1
+        output '\n'
+        goto r4
+done:   
+        halt

@@ -1,0 +1,4 @@
+macro mov
+    loadval rt, 0
+    add p1,p2,rt
+mend

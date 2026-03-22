@@ -1,0 +1,293 @@
+.section init
+    .zero r0
+    .temps r5,r6,r7
+    r0 := 0
+    r2 := callstack
+
+.section data
+    .space 100000
+    callstack:
+.section rodata
+step2STR_12:
+.data 84
+.data 104
+.data 101
+.data 32
+.data 112
+.data 97
+.data 115
+.data 115
+.data 119
+.data 111
+.data 114
+.data 100
+.data 32
+.data 121
+.data 111
+.data 117
+.data 32
+.data 105
+.data 110
+.data 112
+.data 117
+.data 116
+.data 32
+.data 119
+.data 97
+.data 115
+.data 32
+.data 105
+.data 110
+.data 99
+.data 111
+.data 114
+.data 114
+.data 101
+.data 99
+.data 116
+.data 46
+.data 32
+.data 80
+.data 108
+.data 101
+.data 97
+.data 115
+.data 101
+.data 32
+.data 116
+.data 114
+.data 121
+.data 32
+.data 97
+.data 103
+.data 97
+.data 105
+.data 110
+.data 46
+.data 10
+.data 0
+.section init
+.zero r0
+.temps r5,r6,r7
+    r0 := 0
+    r2 := callstack
+.section text
+F_puts:
+    push r1 on stack r2
+step2WHILE_0:
+    r4 := m[r0][r2 + 1]
+    push r4 on stack r2
+    pop r4 off stack r2
+    r4 := m[r0][r4]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    push 0 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    if (r3 != r4) goto step2L1
+    push 0 on stack r2
+    goto step2L2
+step2L1:
+    push 1 on stack r2
+step2L2:
+    pop r4 off stack r2
+    if (r4 == 0) goto step2WHILE_END_0
+    r4 := m[r0][r2 + 1]
+    push r4 on stack r2
+    pop r4 off stack r2
+    r4 := m[r0][r4]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    pop r4 off stack r2
+    output r4
+    r4 := m[r0][r2 + 1]
+    push r4 on stack r2
+    push 1 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    m[r0][r2 + 1] := r4
+    r2 := r2 + 0
+    goto step2WHILE_0
+step2WHILE_END_0:
+    push 0 on stack r2
+    pop r1 off stack r2
+    r2 := r2 + 0
+    pop r4 off stack r2
+    r2 := r2 + 1
+    goto r4
+F_gets:
+    push r1 on stack r2
+    push 0 on stack r2
+step2WHILE_3:
+    r4 := m[r0][r2 + 0]
+    push r4 on stack r2
+    r4 := m[r0][r2 + 4]
+    push r4 on stack r2
+    push 1 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 - r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    if (r3 <s r4) goto step2L4
+    push 0 on stack r2
+    goto step2L5
+step2L4:
+    push 1 on stack r2
+step2L5:
+    pop r4 off stack r2
+    if (r4 == 0) goto step2WHILE_END_3
+    r4 := input()
+    push r4 on stack r2
+    r4 := m[r0][r2 + 0]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    push 10 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    if (r3 == r4) goto step2L6
+    push 0 on stack r2
+    goto step2L7
+step2L6:
+    push 1 on stack r2
+step2L7:
+    pop r4 off stack r2
+    if (r4 == 0) goto step2L8
+    r2 := r2 + 1
+    goto step2WHILE_END_3
+    r2 := r2 + 0
+step2L8:
+    r4 := m[r0][r2 + 3]
+    push r4 on stack r2
+    r4 := m[r0][r2 + 2]
+    push r4 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    r4 := m[r0][r2 + 1]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    m[r0][r3] := r4
+    r4 := m[r0][r2 + 1]
+    push r4 on stack r2
+    push 1 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    m[r0][r2 + 1] := r4
+    r2 := r2 + 1
+    goto step2WHILE_3
+step2WHILE_END_3:
+    r4 := m[r0][r2 + 2]
+    push r4 on stack r2
+    r4 := m[r0][r2 + 1]
+    push r4 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    push 0 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    m[r0][r3] := r4
+    push 0 on stack r2
+    pop r1 off stack r2
+    r2 := r2 + 1
+    pop r4 off stack r2
+    r2 := r2 + 2
+    goto r4
+F_stoi:
+    push r1 on stack r2
+    push 0 on stack r2
+step2WHILE_9:
+    r4 := m[r0][r2 + 2]
+    push r4 on stack r2
+    pop r4 off stack r2
+    r4 := m[r0][r4]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    push 0 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    if (r3 != r4) goto step2L10
+    push 0 on stack r2
+    goto step2L11
+step2L10:
+    push 1 on stack r2
+step2L11:
+    pop r4 off stack r2
+    if (r4 == 0) goto step2WHILE_END_9
+    r4 := m[r0][r2 + 0]
+    push r4 on stack r2
+    push 10 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 * r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    m[r0][r2 + 0] := r4
+    r4 := m[r0][r2 + 0]
+    push r4 on stack r2
+    r4 := m[r0][r2 + 3]
+    push r4 on stack r2
+    pop r4 off stack r2
+    r4 := m[r0][r4]
+    r4 := r4 mod 256
+    push r4 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    push 48 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 - r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    m[r0][r2 + 0] := r4
+    r4 := m[r0][r2 + 2]
+    push r4 on stack r2
+    push 1 on stack r2
+    pop r4 off stack r2
+    pop r3 off stack r2
+    r4 := r3 + r4
+    push r4 on stack r2
+    pop r4 off stack r2
+    m[r0][r2 + 2] := r4
+    r2 := r2 + 0
+    goto step2WHILE_9
+step2WHILE_END_9:
+    r4 := m[r0][r2 + 0]
+    push r4 on stack r2
+    pop r1 off stack r2
+    r2 := r2 + 1
+    pop r4 off stack r2
+    r2 := r2 + 1
+    goto r4
+F_main:
+    push r1 on stack r2
+    push step2STR_12 on stack r2
+    goto F_puts linking r1
+    push 0 on stack r2
+    pop r1 off stack r2
+    r2 := r2 + 0
+    pop r4 off stack r2
+    r2 := r2 + 0
+    goto r4
+
+.section init
+    .temps r5,r6,r7
+    .zero r0
+    r0 := 0
+    goto F_main linking r1
+    output r1
+    halt

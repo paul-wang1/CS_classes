@@ -1,0 +1,97 @@
+Identifies you and your programming partner by name
+
+Paul Wang: Pwang12
+
+Hoang Mai: hmai02
+– Acknowledgements:
+
+Darya is the best TA to ever exist, the GOAT 
+
+Sam, Rachel and Dani also helped immensely
+
+
+– Identifies what has been correctly implemented and what has not
+
+    All has been correctly implemented
+
+– Explains any departures from the recommended calling convention
+
+Talk about weird uses of r1, r2, r6, r7.
+
+We use for register r1 for the return address, but if the return is 
+predetermined (i.e. we use goto to return from the label/function) 
+and we run out of register to perform the instruction, we use r1 to help with 
+the computation.
+
+We do this in a couple of instances in calc40.ums.
+
+– Explains in one sentence how you chose to implement the print module
+
+Using recursive function, we mod the input value from the stack and 
+push the least signifigant digit on the stack, and 
+recursively popping and printing the values.
+
+– Explains in one sentence how you are representing the RPN calculator’s
+value stack
+
+Using the .space directive, we are able to allocate 100000 elements in urt40.ums
+and in doing so, we can essentially push and pop values off the stack. The 
+values in this instance are the numbers inside our RPN Calculator.
+
+– Lists the different sections you’ve created across your .ums files
+with the .section directive.
+
+calc40.ums
+
+section:
+    init: 
+
+we initialize the jumptable in memory, match the values to the corresponding 
+commands.
+
+rodata:
+
+We allocate space in memory for the jump table
+
+text:
+
+section that contains the implementation of the RPN calculator.
+
+
+callmain.ums
+
+Takes the program to the start of main after all initialization has occured.
+
+printd.ums
+
+text:
+
+This section contains the implementation of the print function.
+
+urt40.ums
+
+init:
+
+initializes the stack in memory, the ground truth zero for r0, and the end stack
+pointer.
+
+text:
+
+arbitrary text file to make it compatible with other ums files
+
+stk:
+
+allocates stack space in memory
+
+
+– Says approximately how many hours you have spent analyzing the assignment
+
+4 hours
+
+– Says approximately how many hours you have spent writing assembly code
+
+5 houts
+
+– Says approximately how many hours you have spent debugging your calculator
+
+3 hours

@@ -1,0 +1,2 @@
+CPU Runtime: 362583.000000 (ns)
+Time Per Pixel : 96.124870 (ns)

@@ -1,0 +1,7 @@
+include com.tasm
+
+macro neg
+com p1,p1
+loadval rt,1
+add p1,p1,rt
+mend

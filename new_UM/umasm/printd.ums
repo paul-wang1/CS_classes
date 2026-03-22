@@ -1,0 +1,115 @@
+#                      printd.ums
+
+#      Assignment: HW8 - asmcoding
+#      Authors:    Hoang Mai, Paul Wang
+#      Date:       04/23/25
+
+#      Contains a print function that prints a particular value 
+
+        .zero r0
+        .temps r6,r7
+
+.section text
+#=============================================================================#
+print: 
+        # r1:           holds the return address to which it is called
+        # r2:           stack pointer 
+        # r3:           Fetches the word/value, parameter
+        # r4/r5:        non-volatile registers
+        # Purpose:      Print the value inside r3
+
+        #--------------- Save Return Address + Non-Volatile ---------------#
+        push r1 on stack r2     # save return address
+        push r3 on stack r2     # save r3
+        push r4 on stack r2     # save r4
+        push r5 on stack r2     # save r5
+
+        #--------------- Load Value into Register From Stack --------------#
+        r3 := m[r0][r2 + 4]     # r3 <- Word to be Printed
+
+        #---------------------- Check for Zero Case -----------------------#
+        if (r3 == r0) goto print_zero using r1
+
+        #-- Check for Negative Case --#
+        if (r3 <s r0) goto negative using r1
+
+#=============================================================================#
+base:
+        # Purpose: Sets the Recursion process to print by creating a counter(r1)
+        #          and storing the parameter passed into print into r4
+        # r3:           Currently stores the |value|
+        # r4:           Holds value of r3 to be modified
+
+        #-- Recursive Case --#
+        r4 := r3
+        r1 := 0         # counter to determine # of times to pop off Stack
+        goto finish_print
+#=============================================================================#
+
+#=============================================================================#
+print_zero:
+        # Parameters:   none since it prints the zero case
+        # Purpose:      Prints '0' and restores the invariant of the function
+        
+        output '0'
+        goto restore
+#=============================================================================#
+
+#=============================================================================#
+negative:
+        # Parameters:   r3 that is the parameter to print
+        # Purpose:      If the value in r3 is negative, find the 2's complement
+        #               of it and store it in r4
+
+        output '-'
+        r3 := ~r3 
+        r3 := r3 + 1            # 2's complement
+        r4 := r3                # r4 <- Obtains Positive Value of r3
+        goto base               # want to reset r1 for the counter
+#=============================================================================#
+
+#=============================================================================#
+finish_print:
+        # Purpose: Push the LSB stored inside r3 by subtracting the original
+        # value (r3) by the truncated value (r4) and increase the counter
+
+        r3 := r4                # r3 <- Holds Current Value
+        r4 := r4 / 10           # r4 <- Current Value / 10
+        r5 := r4 * 10
+        r3 := r3 - r5           # r3 <- Holds the LSB
+        push r3 on stack r2 using r5
+
+        r1 := r1 + 1            # Increase Counter
+
+        #-- Recursion Step --#
+        if (r4 != r0) goto finish_print using r5
+#=============================================================================#
+
+#=============================================================================#
+stack_print:
+        # Purpose: Prints r1 things off the stack where r3 stores the popped
+        #          values 
+
+        if (r1 == r0) goto restore using r5
+        r1 := r1 - 1
+        pop r3 off stack r2
+        r3 := r3 + 48
+        output r3
+        goto stack_print
+#=============================================================================#
+
+#=============================================================================#
+restore:
+        # Purpose: Restores the Invariant of a function not modifying the value
+        #          in the registers prior to the function call
+
+        pop r5 off stack r2
+        pop r4 off stack r2
+        pop r3 off stack r2
+        pop r1 off stack r2
+        goto r1                 # Return Address
+#=============================================================================#
+
+
+
+

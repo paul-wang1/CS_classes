@@ -1,0 +1,23 @@
+include mov.tasm
+include neg.tasm
+include com.tasm
+include sub.tasm
+include and.tasm
+include or.tasm
+include writechar.tasm
+
+temp r6
+loadval r1, 65
+writechar r1
+loadval r2, 73
+mov r1,r2
+writechar r1
+loadval r1, 100
+writechar r1
+loadval r2, 32
+sub r1,r1,r2
+writechar r1
+and r1,r1,r2
+or r1,r2,r3
+halt
+

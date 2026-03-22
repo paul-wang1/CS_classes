@@ -1,0 +1,38 @@
+.temps r6, r7 
+.zero r0 
+.section init
+.section data
+_start: 
+	r0 := 0 
+	r2 := 0 
+lbl_1: 
+	if (r2 == 10) goto lbl_2 using r5 
+	r3 := r2 + '0' 
+	output r3 
+	output "\n" 
+	pop stack r2 
+	goto lbl_1 
+lbl_2: 
+	output "Ten!\n" 
+lbl_3: 
+	r2 := 3 
+	r3 := '0' 
+	push r3 on stack r2 
+	push r3 on stack r2 
+	pop stack r3 
+	push r3 on stack r2 
+	goto lbl_4 
+lbl_6: 
+	halt 
+lbl_4: 
+	r4 := m[r0][0] 
+	output r4 
+	r4 := m[r0][1] 
+	output r4 
+	r4 := m[r0][2] 
+	output r4 
+	output "%!\n" 
+lbl_5: 
+	r5 := m[r0][lbl_6] 
+	m[r0][0] := r5 
+	goto 0

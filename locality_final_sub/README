@@ -1,0 +1,128 @@
+Paul Wang
+CS Login: pwang12
+
+Aahan Mehra
+CS Login: amehra05
+
+ACKNOWLEDGEMENTS 
+
+Used Hanson Interface quick reference to implement Hanson structures. 
+Used cppreference for general information on standard library functions.
+
+We had help from TAs Ben, Sam H, Sam S, Siara
+
+IMPLEMENTATION DETAILS
+
+All has been implemented correctly
+
+We use Hanson CPU timing, uarrays and pnm reader.
+
+The program uses assert statements to validate file opening and memory 
+allocation, as well as reading input/file
+
+The program processes large input files and handles dynamic memory 
+allocation without performance issues.
+
+CODE ARCHITECTURE
+
+UArray2b:
+
+For the implementation of this interface, we followed the suggestions of the
+spec. As per the spec, uarray2b is represented as a uarray2 of block, where 
+each block is a uarray. This representation guarantees that cells in the same 
+block are in nearby memory locations.
+
+a2plain:
+
+This module acts as a "plain" version of A2Methods, meaning it does not use 
+block-based optimizations. It ensures compatibility with clients expecting the 
+A2Methods_T interface for handling 2D arrays.
+
+ppmtrans:
+
+The implementation utilizes multiple interfaces. The image data that is 
+manipulated uses the Pnm interface, which itself is a struct that holds a
+UArray2 as its way to store the image data. Furthermore, each pixel is 
+represented as another struct called pnm_rgb. 
+
+We use the associated pnm functions to read from the file and write to a file.
+To transform data, we utilize the methods class. The methods class gives us 
+access to width, height and a uarray2 write into. Lastly, we used the supplied 
+mapping functions to write the data.
+
+PART E - TIMING DATA
+
+We do two general tests. The first is a general test where we set the image 
+as a controlled constant. We test mobo.pbm at normal scale as the reference
+image to be tested.
+
+Layout      Rotation    Time (s)            Time per Pixel (ns)
+Row-Major       90              5.5                 110
+Row-Major       180             2.6                 53
+Col-Major       90              6.05            121
+Col-Major       180             9.2                 184
+Block-Major     90              3.8                 76
+Block-Major     180             3.7                 74
+
+First, we noticed that the data did not reflect on our predictions. 
+We correctly predicted that the col-major is the slowest, but row-major was
+only slightly faster. The block major was much faster than both row and col
+major for 90 degree rotations.
+
+The difference in our prediction because it does not take into account the write
+time as well. Considering that for 90 degree rotations row-major 
+reads row-wise but writes column wise, and col-major is the inverse. It would 
+make sense since row- and col- major essentially traverse through the rotation
+in the same way. However, since block-major has both local columns and rows, 
+it reads and writes well, whereas, row- and col- major are only good at one of
+them.
+
+Block-major was the most consistent out of the three mapping functions. This
+is the nature of block-major, where it is consistently spatially local. 
+Even though, row-major might be more local in one aspect, block-major 
+seems unaffected by rotations. 
+
+Lastly, the row-major succeeded especially well in 180 degree rotation. This was
+the fastest rotation time we tested, which speaks to the great spatial locality
+row-major has. The reason why it suceeds at 180 is because it doesn't make row
+write to a certain column value, which limits the strides that row-major has to
+do in the 180 degree rotation. This makes sense because the under-the-hood
+represetation of the uarray2 favors row-major since it is seperated by rows.
+
+The second general test is where we set the rotation as constant. We set it at 
+90 degree rotation, but we test two different image sizes. 
+
+The two image sizes are:
+
+Large: from-wind-cave.jpg scaled by a factor of  10
+
+Small: from-wind-cave.jpg scaled by a factor of  0.1
+
+Layout      Case        Time                Time per Pixel (ns)
+Row-Major       Large       4.3 (s)             116
+Row-Major       Small       180k (ns)       43
+Col-Major       Large       4.7 (s)         123
+Col-Major       Small       216k (ns)       57
+Block-Major     Large       2.8 (s)         76
+Block-Major     Small       360k (ns)       96
+
+We have a couple interesting points to tackle here. As previously established,
+the 90 degree rotation would make row-major and col-major very similar in terms
+of CPU runtimes. So this test boils the outcomes of plain vs blocked. The 
+results were very interesting.
+
+First, plain was better optimized for smaller data amounts. The time per pixel
+for the plain mapping functions went down signifigantly. This implies that 
+both mapping functions benefit from being able to fit more data in the cache.
+
+However, the block major mapping function actually became less time efficient.
+One possible answer for this behavior is that despite, the smaller size of data,
+it still maintains a similar overhead, which becomes more signifigant in a
+smaller dataset. Additionally, the additional looping and calculations to 
+allocate/read the data may have also been costly. Because of the general
+overhead, the block-major mapping function could not capitalize fully on the
+ability to fit things into the cache.
+
+TIME SPENT
+
+Spent approximately 15 hours on the project each

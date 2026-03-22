@@ -1,0 +1,7 @@
+include com.tasm
+
+macro or
+com p3,p3
+com p2,p2
+nand p1,p2,p3
+mend
